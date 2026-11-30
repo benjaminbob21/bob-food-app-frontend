@@ -1,28 +1,19 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import {Outlet, useLocation } from "react-router-dom";
-import { toast } from "sonner";
+import { Navigate, Outlet } from "react-router-dom";
 
 const ProtectedRoute = () => {
-  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
-  const location = useLocation();
+  const { isAuthenticated, isLoading } = useAuth0();
 
   if (isLoading) {
     return null;
   }
 
-  if (!isAuthenticated) {
-    toast.error("Log In!");
-
-    loginWithRedirect({
-      appState: {
-        returnTo: location.pathname,
-      },
-    });
-
-    return null; 
+  if (isAuthenticated) {
+    return <Outlet />;
   }
 
-  return <Outlet />;
+  return <Navigate to="/" replace />;
+
 };
 
 export default ProtectedRoute;

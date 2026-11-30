@@ -13,12 +13,6 @@ const MobileNavLinks = () => {
         Order Status
       </Link>
       <Link
-        to="/group-order-status"
-        className="flex bg-white items-center font-bold hover:text-purple-500"
-      >
-        Group Order Status
-      </Link>
-      <Link
         to="/manage-restaurant"
         className="flex bg-white items-center font-bold hover:text-purple-500"
       >
@@ -31,7 +25,9 @@ const MobileNavLinks = () => {
         User Profile
       </Link>
       <Button
-        onClick={() => logout()}
+        onClick={() =>
+          logout({ logoutParams: { returnTo: window.location.origin } })
+        }
         className="flex items-center px-3 font-bold hover:bg-gray-500"
       >
         Log Out

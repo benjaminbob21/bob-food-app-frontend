@@ -41,6 +41,7 @@ export type Review = {
 };
 
 export type OrderStatus =
+  | "created"
   | "placed"
   | "paid"
   | "inProgress"
@@ -67,10 +68,20 @@ export type Order = {
     amount: number;
     user: User;
   }[];
+  totalParticipants: number;
   totalAmount: number;
   status: OrderStatus;
   createdAt: string;
   restaurantId: string;
+};
+
+export type RestaurantSearchResponse = {
+  data: Restaurant[];
+  pagination: {
+    total: number;
+    page: number;
+    pages: number;
+  };
 };
 
 export type GroupOrder = {
@@ -98,13 +109,4 @@ export type GroupOrder = {
   status: OrderStatus;
   createdAt: string;
   restaurantId: string;
-};
-
-export type RestaurantSearchResponse = {
-  data: Restaurant[];
-  pagination: {
-    total: number;
-    page: number;
-    pages: number;
-  };
 };

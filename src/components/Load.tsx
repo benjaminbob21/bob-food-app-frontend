@@ -1,15 +1,9 @@
-import Player from "lottie-react";
-import animationData from "@/assets/restaurant-loader.json"
+import { Loader2 } from "lucide-react";
 
 const LottieAnimation = () => {
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <Player
-        autoplay
-        loop
-        animationData={animationData} // Use animationData prop for JSON file
-        style={{ height: "200px", width: "200px" }}
-      />
+    <div className="flex items-center justify-center py-8">
+      <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
     </div>
   );
 };

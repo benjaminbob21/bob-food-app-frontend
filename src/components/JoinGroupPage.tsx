@@ -14,7 +14,7 @@ import LottieAnimation from "./Load";
 const JoinGroupPage = () => {
   const { user } = useAuth0();
   const { joinGroupOrder, isLoading } = useJoinGroupOrder();
-  const { groupOrderId } = useParams(); 
+  const { groupOrderId } = useParams();
   const [showGroupOrderDialog, setShowGroupOrderDialog] = useState(false);
   const { getLink, isLoading: isLinkLoading } = useGetLinkAndOrder();
   const [groupOrderData, setGroupOrderData] = useState<{
@@ -22,7 +22,7 @@ const JoinGroupPage = () => {
     groupOrder: any;
     id: string;
   } | null>(null);
-  
+
   useEffect(() => {
     const fetchGroupOrderData = async () => {
       try {
@@ -43,8 +43,7 @@ const JoinGroupPage = () => {
     fetchGroupOrderData();
   }, [groupOrderId, getLink]);
 
-  const onCheckout = async(userFormData: UserFormData) => {
-
+  const onCheckout = async (userFormData: UserFormData) => {
     const checkoutData = {
       deliveryDetails: {
         name: userFormData.name,
@@ -59,11 +58,10 @@ const JoinGroupPage = () => {
 
     const data = await joinGroupOrder(checkoutData);
     window.location.href = data.url;
-
   };
 
   if (isLoading || isLinkLoading) {
-    return <LottieAnimation/>;
+    return <LottieAnimation />;
   }
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -210,7 +208,7 @@ const JoinGroupPage = () => {
           </div>
         </div>
 
-        {/* Dialog remains unchanged */}
+        {/* Dialog */}
         <Dialog
           open={showGroupOrderDialog}
           onOpenChange={setShowGroupOrderDialog}
@@ -241,6 +239,6 @@ const JoinGroupPage = () => {
       </div>
     </div>
   );
-}
+};
 
 export default JoinGroupPage;

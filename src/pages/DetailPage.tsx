@@ -6,7 +6,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Card, CardFooter } from "@/components/ui/card";
 import { MenuItem as MenuItemType } from "../types";
 import { useState } from "react";
-import {useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import CheckoutButton from "@/components/CheckoutButton";
 import { UserFormData } from "@/forms/user-profile-form/UserProfileForm";
 import { useCreateCheckoutSession, useCreateGroupOrder } from "@/api/OrderApi";
@@ -16,8 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ShareGroupOrder } from "@/components/ShareGroupOrder";
 import GroupCheckoutButton from "@/components/GroupCheckoutButton";
-import LottieAnimation from "@/components/Load";
-
 
 export type CartItem = {
   _id: string;
@@ -27,7 +25,7 @@ export type CartItem = {
 };
 
 const DetailPage = () => {
-  const { restaurantId} = useParams();
+  const { restaurantId } = useParams();
   const { restaurant, isLoading } = useGetRestaurant(restaurantId);
   const { createCheckoutSession, isLoading: isCheckoutLoading } =
     useCreateCheckoutSession();
@@ -113,13 +111,11 @@ const DetailPage = () => {
         country: userFormData.country,
         email: userFormData.email as string,
       },
-      status: 'pending',
     };
 
     const data = await createCheckoutSession(checkoutData);
     window.location.href = data.url;
   };
-
 
   const onGroupCheckout = async (userFormData: UserFormData) => {
     if (!restaurant) {
@@ -136,7 +132,7 @@ const DetailPage = () => {
         country: userFormData.country,
         email: userFormData.email as string,
       },
-      groupOrderId: groupOrderData?.id
+      groupOrderId: groupOrderData?.id,
     };
 
     const data = await createCheckoutSession(checkoutData);
@@ -158,17 +154,17 @@ const DetailPage = () => {
     };
 
     const data = await createGroupOrder(checkoutData);
-  
+
     setGroupOrderData({
       shareableLink: data.shareableLink,
       groupOrder: data.groupOrder,
-      id: data.id
+      id: data.id,
     });
     setShowGroupOrderDialog(true);
   };
 
   if (isLoading || !restaurant) {
-    return <LottieAnimation/>;
+    return "Loading...";
   }
 
   return (
@@ -208,7 +204,6 @@ const DetailPage = () => {
           <span className="text-2xl font-bold tracking-tight">Menu</span>
           {restaurant.menuItems.map((menuItem) => (
             <MenuItem
-              key={menuItem._id}
               menuItem={menuItem}
               addToCart={() => addToCart(menuItem)}
             />

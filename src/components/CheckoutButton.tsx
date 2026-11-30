@@ -1,13 +1,12 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useLocation } from "react-router-dom";
 import { Button } from "./ui/button";
+import LoadingButton from "./LoadingButton";
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
 import UserProfileForm, {
   UserFormData,
 } from "@/forms/user-profile-form/UserProfileForm";
 import { useGetMyUser } from "@/api/MyUserApi";
-import LottieAnimation from "./Load";
-import LoadingButton from "./LoadingButton";
 
 type Props = {
   onCheckout: (userFormData: UserFormData) => void;
@@ -41,13 +40,8 @@ const CheckoutButton = ({ onCheckout, disabled, isLoading }: Props) => {
       </Button>
     );
   }
-
-  if (isLoading || !currentUser) {
+  if (isAuthLoading || !currentUser || isLoading) {
     return <LoadingButton />;
-  }
-
-  if (isAuthLoading) {
-    return <LottieAnimation/>;
   }
   return (
     <Dialog>

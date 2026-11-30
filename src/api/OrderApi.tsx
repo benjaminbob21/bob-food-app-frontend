@@ -2,6 +2,7 @@ import { GroupOrder, Order } from "@/types";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useMutation, useQuery } from "react-query";
 import { toast } from "sonner";
+import { useGroupOrderSocket } from "./GroupOrderSocket";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -58,6 +59,12 @@ export const useGetGroupOrders = () => {
     { refetchInterval: 5000 }
   );
 
+  // Real-time sync: subscribe to push updates for every group order the user
+  // is part of, so new participants / status changes appear immediately
+  // instead of on the next 5s polling tick.
+  const ids = (groupOrder ?? []).map((o) => o._id);
+  useGroupOrderSocket(ids);
+
   return { groupOrder, isLoading };
 };
 
@@ -75,7 +82,6 @@ type CheckoutSessionRequest = {
   };
   restaurantId: string;
   groupOrderId?: string;
-  amountPerPerson?: number;
 };
 
 type GroupOrderRequest = {
@@ -93,7 +99,7 @@ type JoinOrderRequest = {
     name: string;
   };
   userId?: string;
-  groupOrderId?: string
+  groupOrderId?: string;
 };
 
 export const useCreateGroupOrder = () => {
@@ -104,16 +110,14 @@ export const useCreateGroupOrder = () => {
   ) => {
     const accessToken = await getAccessTokenSilently();
 
-    const response = await fetch(`${API_BASE_URL}/api/order/group`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(groupOrderRequest),
-      }
-    );
+    const response = await fetch(`${API_BASE_URL}/api/order/group`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(groupOrderRequest),
+    });
 
     if (!response.ok) {
       throw new Error("Unable to create group order");
@@ -138,7 +142,7 @@ export const useCreateGroupOrder = () => {
     createGroupOrder,
     isLoading,
   };
-}
+};
 
 type getLink = {
   groupOrderId?: string;
@@ -147,9 +151,7 @@ type getLink = {
 export const useGetLinkAndOrder = () => {
   const { getAccessTokenSilently } = useAuth0();
 
-  const getLinkAndOrder = async (
-    getLinkRequest: getLink
-  ) => {
+  const getLinkAndOrder = async (getLinkRequest: getLink) => {
     const accessToken = await getAccessTokenSilently();
 
     const response = await fetch(`${API_BASE_URL}/api/order/get-link`, {
@@ -189,13 +191,11 @@ export const useGetLinkAndOrder = () => {
 export const useJoinGroupOrder = () => {
   const { getAccessTokenSilently } = useAuth0();
 
-  const joinOrderRequest = async (
-    groupOrderRequest: JoinOrderRequest
-  ) => {
+  const joinOrderRequest = async (groupOrderRequest: JoinOrderRequest) => {
     const accessToken = await getAccessTokenSilently();
 
     const response = await fetch(
-      `${API_BASE_URL}/api/order/join-group/:groupOrderId`,
+      `${API_BASE_URL}/api/order/join-group/${groupOrderRequest.groupOrderId}`,
       {
         method: "POST",
         headers: {
@@ -228,6 +228,50 @@ export const useJoinGroupOrder = () => {
 
   return {
     joinGroupOrder,
+    isLoading,
+  };
+};
+
+export const useConfirmGroupPayment = () => {
+  const { getAccessTokenSilently } = useAuth0();
+
+  const confirmGroupPaymentRequest = async (groupOrderId: string) => {
+    const accessToken = await getAccessTokenSilently();
+
+    const response = await fetch(
+      `${API_BASE_URL}/api/order/confirm-group-payment`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ groupOrderId }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Unable to confirm payment");
+    }
+
+    return response.json();
+  };
+
+  const {
+    mutateAsync: confirmGroupPayment,
+    isLoading,
+    error,
+    reset,
+  } = useMutation(confirmGroupPaymentRequest);
+
+  if (error) {
+    toast.error(error.toString());
+    reset();
+  }
+
+  return {
+    confirmGroupPayment,
     isLoading,
   };
 };
